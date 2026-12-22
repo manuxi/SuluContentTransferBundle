@@ -5,11 +5,13 @@
  * dialog, whose content area is $concrete (#f2f2f2) and whose text is $dustyGray (#999), so nothing here is derived
  * from the text color around it: every text keeps a contrast of at least 4.5:1 on $concrete and on $white.
  * Where a color of the palette is too light for text (red, gold), it is darkened with $black.
+ *
+ * Sulu compiles this file with PostCSS, not with Sass: comments only as block comments, never with two slashes.
  */
 
-$errorColor: color-mix(in srgb, $persianRed 85%, $black); // #b03030: 5.7 on $concrete
-$warningColor: color-mix(in srgb, $gold 45%, $black); // #705e00: 5.7 on $concrete
-$mutedColor: $scorpion; // #585858: 6.4 on $concrete
+$errorColor: color-mix(in srgb, $persianRed 85%, $black); /* #b03030: 5.7 on $concrete */
+$warningColor: color-mix(in srgb, $gold 45%, $black); /* #705e00: 5.7 on $concrete */
+$mutedColor: $scorpion; /* #585858: 6.4 on $concrete */
 
 .error {
     color: $errorColor;
@@ -50,7 +52,7 @@ $mutedColor: $scorpion; // #585858: 6.4 on $concrete
 .command {
     background: $white;
     border: 1px solid $alto;
-    color: $mineShaft; // 12.3 on $white
+    color: $mineShaft; /* 12.3 on $white */
     padding: 8px;
     margin: 8px 0 0;
     white-space: pre-wrap;
