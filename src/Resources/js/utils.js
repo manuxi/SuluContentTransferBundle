@@ -1,8 +1,6 @@
 import {userStore} from 'sulu-admin-bundle/stores';
 
 export const PREFIX = 'sulu_content_transfer';
-export const ERROR_COLOR = '#cb2431';
-export const MUTED_COLOR = '#6c757d';
 
 /**
  * Name of a content locale in the language of the user ("en" -> "Englisch"), the code itself if the browser

@@ -572,7 +572,7 @@ class ImportExecutor
         $this->rememberArticle($plan, $article, $action, $target, $entry);
 
         foreach ($written as $locale) {
-            $link = $this->adminLinks->article($target, $locale, $article->templateKey);
+            $link = $this->adminLinks->article($target, $locale, $article->templateOf($locale));
             if (null !== $link) {
                 $links[$locale] = $link;
             }
@@ -619,7 +619,8 @@ class ImportExecutor
             unset($data[$key]);
         }
         $data['locale'] = $locale;
-        $template = $dimension->data['template'] ?? $article->templateKey;
+        // the template whose group the permissions were checked in (ImportAccess)
+        $template = $article->locales[$dimension->locale]->template ?? $dimension->data['template'] ?? $article->templateKey;
         if (\is_string($template) && '' !== $template) {
             $data['template'] = $template;
         }

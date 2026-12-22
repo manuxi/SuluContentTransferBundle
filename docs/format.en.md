@@ -88,10 +88,10 @@ These are only descriptions, so that the target system can find its own counterp
 |---|---|---|
 | `pages` | `uuid`, `webspace`, `urls` (per language), `titles` (per language) | |
 | `snippets` | `uuid`, `templateKey`, `titles` | |
-| `articles` | `uuid`, `templateKey`, `titles`, `urls` | Only articles that are not part of the package. |
+| `articles` | `uuid`, `templateKey`, `titles`, `urls` | Only articles that are not part of the package and that the person who exported may view (export in the admin). |
 | `categories` | `id`, `key`, `names` (per language), `path` | `path` lists the parents from the root, each with `key` and `names`. |
 | `tags` | `id`, `name` | |
-| `contacts` | `id`, `firstName`, `lastName`, `email` | |
+| `contacts` | `id`, `firstName`, `lastName`, `email` | `email` is `null` when the person who exported may not view contacts (export in the admin). |
 | `media` | `id`, `filename`, `size`, `sha256` | Always, also without image files. |
 
 Organizations, media folders and target groups have no list in version 1. Their references are in the articles, and the target system matches them by number.

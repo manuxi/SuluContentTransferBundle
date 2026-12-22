@@ -1,0 +1,51 @@
+@import 'sulu-admin-bundle/containers/Application/colors.scss';
+
+/*
+ * Colors of the import and export dialogs. Accents come from the colors of the Sulu admin; neutral surfaces and gray
+ * texts are derived from the text color around them, so they stay readable on a light and on a dark admin theme.
+ */
+
+.error {
+    color: $persianRed;
+}
+
+.warning {
+    color: color-mix(in srgb, $gold 55%, currentColor);
+}
+
+.muted {
+    color: color-mix(in srgb, currentColor 65%, transparent);
+}
+
+.hint {
+    composes: muted;
+    font-size: 12px;
+    margin-top: 4px;
+}
+
+.small {
+    font-size: 12px;
+}
+
+.drop-zone {
+    border: 2px dashed $frenchGray;
+    border-radius: 4px;
+    background: color-mix(in srgb, currentColor 4%, transparent);
+    padding: 40px 20px;
+    text-align: center;
+    cursor: pointer;
+}
+
+.drop-zone-active {
+    border-color: $shakespeare;
+    background: color-mix(in srgb, $shakespeare 12%, transparent);
+}
+
+.command {
+    background: color-mix(in srgb, currentColor 8%, transparent);
+    color: inherit;
+    padding: 8px;
+    margin: 8px 0 0;
+    white-space: pre-wrap;
+    user-select: all;
+}

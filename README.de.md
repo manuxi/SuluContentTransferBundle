@@ -63,10 +63,11 @@ composer require manuxi/sulu-content-transfer-bundle
 Das Bundle hat keinen eigenen Sicherheitskontext. Es nutzt die vorhandenen, und der Server prüft jeden Artikel noch einmal:
 
 - Der Export braucht „Ansehen“ für jeden markierten Artikel, im Sicherheitskontext seiner Artikelgruppe (`sulu.article.articles_blog`, ...) und in jeder exportierten Sprache.
-- Der Import braucht „Hinzufügen“, um einen Artikel oder eine Kopie anzulegen, und „Bearbeiten“, um einen zu aktualisieren. Beim Aktualisieren zählt auch „Bearbeiten“ in der Gruppe, zu der der Artikel jetzt gehört, nicht nur in der Gruppe der Vorlage aus dem Paket. „Wie in der Quelle“ braucht zusätzlich „Live“ für die Sprachen, die veröffentlicht waren. Für die Vorschau (Schritt 2) genügt „Hinzufügen“ oder „Bearbeiten“ in mindestens einer Gruppe.
+- Der Import braucht „Hinzufügen“, um einen Artikel oder eine Kopie anzulegen, und „Bearbeiten“, um einen zu aktualisieren, je Sprache in der Gruppe der Vorlage, mit der diese Sprache geschrieben wird: Sulu speichert die Vorlage je Sprache, und ein Artikel, dessen Sprachen Vorlagen verschiedener Gruppen haben, braucht das Recht in jeder dieser Gruppen (das Manifest nennt nur die Vorlage der ersten Sprache). Beim Aktualisieren zählt auch „Bearbeiten“ in der Gruppe, zu der der Artikel jetzt gehört, nicht nur in der Gruppe der Vorlage aus dem Paket. „Wie in der Quelle“ braucht zusätzlich „Live“ für die Sprachen, die veröffentlicht waren. Für die Vorschau (Schritt 2) genügt „Hinzufügen“ oder „Bearbeiten“ in mindestens einer Gruppe.
 - Ein neues Bild braucht „Hinzufügen“ im Ordner, in dem es landet. Eine neue Dateiversion eines vorhandenen Bildes und der Haken „Bildtexte vorhandener Bilder überschreiben“ brauchen „Bearbeiten“ im Ordner dieses Bildes.
 - Ein Artikel ohne Berechtigung steht als „Nicht importierbar“ mit dem Grund in der Vorschau. Verlangt jemand ihn ausdrücklich, antwortet der Server mit 403 und schreibt nichts.
-- Der Export prüft nur die Artikel. Die Bilder und die Kontaktdaten (Name, E-Mail-Adresse), auf die die Artikel verweisen, gehen mit, egal was die Berechtigungen für die Medienverwaltung und für Kontakte sagen.
+- Das Paket beschreibt verlinkte Inhalte nur so weit, wie die Person sie sehen darf. Verlinkte Artikel, die sie nicht ansehen darf, beschreibt es nicht (kein Titel, keine Adresse); der Link bleibt, und der Import findet den Artikel über seine UUID. Die E-Mail-Adresse eines verknüpften Kontakts braucht „Ansehen“ für Kontakte (`sulu.contact.people`); ohne dieses Recht steht nur der Name im Paket, und der Import ordnet den Kontakt über den Namen zu.
+- Die Bilddateien sowie Titel und Adressen verlinkter Seiten und Snippets gehen mit, egal was die Berechtigungen für die Medienverwaltung, Seiten und Snippets sagen.
 - Kategorien und Tags, die es auf dem Zielsystem nicht gibt, legt der Import an, ohne die Berechtigung für Kategorien und Tags gesondert zu prüfen. Die Vorschau nennt sie vorher.
 
 Die Einträge des Dropdowns erscheinen nur dort, wo die Person sie benutzen darf. Fehlt jede Berechtigung für die Paket-Einträge, bekommt die Liste kein Dropdown.
@@ -111,6 +112,8 @@ Schritt 3 ist der Bericht:
 Er listet jeden Artikel mit Links zum Öffnen, die Bilder (neu, wiederverwendet, mit neuer Datei), angelegte Kategorien und Tags, umbenannte Adressen und entfernte Links. Ein Artikel, der scheitert, ist rot. Die anderen laufen weiter.
 
 Ist die Datei größer als die Upload-Grenze des Servers (`upload_max_filesize`, `post_max_size` oder `limits.max_package_size`), sagt der Dialog das und nennt den Konsolenbefehl, mit dem es trotzdem geht.
+
+Im Admin lassen sich höchstens 500 Artikel auf einmal exportieren und Pakete mit höchstens 500 Artikeln importieren. Ein größeres Paket weist der Dialog schon beim Prüfen (Schritt 1) ab und nennt den Konsolenbefehl; die Konsole hat diese Grenze nicht.
 
 ## Konsole
 

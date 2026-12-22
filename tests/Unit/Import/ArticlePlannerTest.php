@@ -337,4 +337,18 @@ class ArticlePlannerTest extends TestCase
 
         $this->assertSame(ArticleState::NEW, $this->planner->plan($entry, ImportFixtures::item(), $this->context())->article->state);
     }
+
+    public function testThePlanKeepsTheTemplateOfEachLanguage(): void
+    {
+        // Sulu keeps the template per language; the manifest names only the one of the first language
+        $entry = ImportFixtures::entry(self::UUID, ['de' => ['template' => 'tutorial'], 'en' => ['template' => 'faq'], 'fr' => ['template' => null]]);
+        $this->system->webspaces['your_webspace'] = ['de', 'en', 'fr'];
+
+        $article = $this->planner->plan($entry, ImportFixtures::item(), $this->context(templates: ['tutorial', 'faq']))->article;
+
+        $this->assertSame(['de' => 'tutorial', 'en' => 'faq', 'fr' => 'tutorial'], array_map(static fn (PlanLocale $locale): ?string => $locale->template, $article->locales));
+        $this->assertSame('faq', $article->templateOf('en'));
+        $this->assertSame('tutorial', $article->templateKey);
+        $this->assertSame('faq', PlanArticle::fromArray($article->toArray())->templateOf('en'));
+    }
 }

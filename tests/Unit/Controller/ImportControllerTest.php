@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Manuxi\SuluContentTransferBundle\Tests\Unit\Controller;
 
+use Manuxi\SuluContentTransferBundle\Controller\Admin\AdminLimits;
 use Manuxi\SuluContentTransferBundle\Controller\Admin\ImportController;
 use Manuxi\SuluContentTransferBundle\Exception\ContentTransferException;
 use Manuxi\SuluContentTransferBundle\Exception\ImportDeniedException;
@@ -14,7 +15,10 @@ use Manuxi\SuluContentTransferBundle\Format\ManifestSource;
 use Manuxi\SuluContentTransferBundle\Import\Execute\ImportDecisions;
 use Manuxi\SuluContentTransferBundle\Import\ImportAnalyzer;
 use Manuxi\SuluContentTransferBundle\Import\ImportExecutor;
+use Manuxi\SuluContentTransferBundle\Import\Plan\ArticleAction;
+use Manuxi\SuluContentTransferBundle\Import\Plan\ArticleState;
 use Manuxi\SuluContentTransferBundle\Import\Plan\ImportPlan;
+use Manuxi\SuluContentTransferBundle\Import\Plan\PlanArticle;
 use Manuxi\SuluContentTransferBundle\Import\PlanPresenter;
 use Manuxi\SuluContentTransferBundle\Import\PlanStore;
 use Manuxi\SuluContentTransferBundle\Import\Report\ArticleResult;
@@ -60,6 +64,24 @@ class ImportControllerTest extends TemporaryDirectoryTestCase
 
         $this->assertSame(200, $response->getStatusCode());
         $this->assertSame(['token' => self::TOKEN, 'articles' => []], $this->json($response));
+    }
+
+    public function testAPackageWithMoreArticlesThanTheAdminImportsIsRefusedWhenItIsAnalyzed(): void
+    {
+        $articles = array_map(
+            static fn (int $i): PlanArticle => new PlanArticle(\sprintf('4b1c0b3a-0000-4000-8000-%012d', $i), [], 'tutorial', ArticleState::NEW, null, null, ArticleAction::CREATE, [ArticleAction::CREATE], [], [], [], null, null),
+            range(1, AdminLimits::MAX_ARTICLES + 1),
+        );
+        $this->analyzer->method('analyze')->willReturn($this->plan($articles));
+        $this->presenter->expects($this->never())->method('present');
+        $controller = $this->controller();
+        $this->executor->expects($this->once())->method('discard')->with(self::TOKEN);
+
+        $response = $controller->analyze($this->multipart($this->upload('package.sulu-transfer.zip', 'zip bytes')));
+
+        $this->assertSame(400, $response->getStatusCode());
+        $this->assertSame('import.too_many', $this->json($response)['code']);
+        $this->assertSame(AdminLimits::MAX_ARTICLES, $this->json($response)['limit']);
     }
 
     public function testAnalyzeIsRefusedToUsersWhoMayNotImportAtAll(): void
@@ -382,7 +404,10 @@ class ImportControllerTest extends TemporaryDirectoryTestCase
         return $data;
     }
 
-    private function plan(): ImportPlan
+    /**
+     * @param list<PlanArticle> $articles
+     */
+    private function plan(array $articles = []): ImportPlan
     {
         return new ImportPlan(
             self::TOKEN,
@@ -394,7 +419,7 @@ class ImportControllerTest extends TemporaryDirectoryTestCase
             false,
             'target',
             'target.example',
-            [],
+            $articles,
             [],
             [],
             [],

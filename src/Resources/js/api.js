@@ -111,6 +111,14 @@ export function describeError(error, fileName) {
         };
     }
 
+    // the admin imports a limited number of articles at once, the console any number
+    if (code === 'import.too_many') {
+        return {
+            text: translate(`${PREFIX}.error_import_too_many`, {limit: data.limit}),
+            command: consoleCommand(fileName || 'package.sulu-transfer.zip'),
+        };
+    }
+
     if (code) {
         const key = `${PREFIX}.error_${code.replace(/[^A-Za-z0-9]+/g, '_')}`;
         const translated = translate(key);

@@ -6,6 +6,8 @@ namespace Manuxi\SuluContentTransferBundle\Security;
 
 use Manuxi\SuluContentTransferBundle\Exception\ExportDeniedException;
 use Manuxi\SuluContentTransferBundle\Export\ArticleTemplates;
+use Manuxi\SuluContentTransferBundle\Export\ExportVisibility;
+use Sulu\Bundle\ContactBundle\Admin\ContactAdmin;
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
 use Sulu\Component\Security\Authorization\SecurityCondition;
@@ -17,8 +19,11 @@ use Sulu\Component\Security\Authorization\SecurityCondition;
  * Nothing is dropped silently: an explicitly requested language that one of the articles has but the user may not view
  * denies the whole export, and so does an article the user may not view in any language. Without a request for
  * languages, only the languages that are allowed for every selected article that has them are offered.
+ *
+ * What the package says about linked content follows the same rule: linked articles the user may not view are not
+ * described, and the e-mail addresses of linked contacts need the permission to view contacts.
  */
-class ExportAccess
+class ExportAccess implements ExportVisibility
 {
     public function __construct(
         private readonly SecurityCheckerInterface $securityChecker,
@@ -112,6 +117,16 @@ class ExportAccess
         }
 
         return $viewable;
+    }
+
+    public function viewableArticles(array $uuids): array
+    {
+        return $this->filterViewable($uuids);
+    }
+
+    public function mayViewContactDetails(): bool
+    {
+        return $this->securityChecker->hasPermission(new SecurityCondition(ContactAdmin::CONTACT_SECURITY_CONTEXT), PermissionTypes::VIEW);
     }
 
     private function mayView(string $templateKey, string $locale): bool

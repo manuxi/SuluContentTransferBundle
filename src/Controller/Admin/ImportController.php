@@ -33,8 +33,6 @@ use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInt
  */
 class ImportController
 {
-    private const MAX_ARTICLES = 500;
-
     public function __construct(
         private readonly ImportAnalyzer $analyzer,
         private readonly ImportExecutor $executor,
@@ -53,6 +51,12 @@ class ImportController
             $this->access->assertMayImport();
             $file = $this->uploads->validate($request);
             $plan = $this->analyzer->analyze($file->getPathname());
+            if (\count($plan->articles) > AdminLimits::MAX_ARTICLES) {
+                // said now, not after the editor has gone through the plan: the admin cannot carry the import out
+                $this->executor->discard($plan->token);
+
+                throw new ContentTransferException(\sprintf('The package holds %d articles; the admin imports at most %d at once. Import it in the console.', \count($plan->articles), AdminLimits::MAX_ARTICLES), 'import.too_many');
+            }
 
             return new JsonResponse($this->presenter->present($plan));
         } catch (ContentTransferException $exception) {
@@ -111,7 +115,7 @@ class ImportController
 
         $actions = [];
         $rawActions = $data['actions'] ?? [];
-        if (!\is_array($rawActions) || \count($rawActions) > self::MAX_ARTICLES) {
+        if (!\is_array($rawActions) || \count($rawActions) > AdminLimits::MAX_ARTICLES) {
             throw new ContentTransferException('"actions" must be an object of article UUIDs and actions.', 'import.bad_request');
         }
         foreach ($rawActions as $uuid => $action) {

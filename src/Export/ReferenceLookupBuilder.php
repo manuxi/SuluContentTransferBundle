@@ -27,8 +27,9 @@ class ReferenceLookupBuilder
      * @param list<ArticleReference>     $references    all references of all exported articles
      * @param list<string>               $exportedUuids articles that are part of the package (they are not looked up)
      * @param list<array<string, mixed>> $mediaRows     id, filename, size, sha256 of every referenced image or file
+     * @param ?ExportVisibility          $visibility    what the user may see; null: everything
      */
-    public function build(array $references, array $exportedUuids, array $mediaRows): LookupResult
+    public function build(array $references, array $exportedUuids, array $mediaRows, ?ExportVisibility $visibility = null): LookupResult
     {
         $ids = [];
         foreach ($references as $reference) {
@@ -49,6 +50,14 @@ class ReferenceLookupBuilder
         $pageUuids = self::strings($ids[ReferenceScanner::PAGES] ?? []);
         $snippetUuids = self::strings($ids[ReferenceScanner::SNIPPETS] ?? []);
         $articleUuids = array_values(array_filter(self::strings($ids[ReferenceScanner::ARTICLES] ?? []), static fn (string $uuid): bool => !isset($exported[$uuid])));
+        $hiddenArticles = 0;
+        if (null !== $visibility && [] !== $articleUuids) {
+            // neither titles nor addresses of articles the user may not view; the import finds them by UUID anyway
+            $viewable = array_flip(array_map('strtolower', $visibility->viewableArticles($articleUuids)));
+            $visible = array_values(array_filter($articleUuids, static fn (string $uuid): bool => isset($viewable[strtolower($uuid)])));
+            $hiddenArticles = \count($articleUuids) - \count($visible);
+            $articleUuids = $visible;
+        }
         $categoryIds = self::ints($ids[ReferenceScanner::CATEGORIES] ?? []);
         $contactIds = self::ints($ids[ReferenceScanner::CONTACTS] ?? []);
 
@@ -58,6 +67,10 @@ class ReferenceLookupBuilder
         $categories = [] === $categoryIds ? [] : $this->source->categories($categoryIds);
         $tags = [] === $tagIds && [] === $tagNames ? [] : $this->source->tags($tagIds, $tagNames);
         $contacts = [] === $contactIds ? [] : $this->source->contacts($contactIds);
+        if (null !== $visibility && [] !== $contacts && !$visibility->mayViewContactDetails()) {
+            // the name stays (the article shows it), the e-mail address only goes out with the permission to view contacts
+            $contacts = array_map(static fn (array $row): array => array_replace($row, ['email' => null]), $contacts);
+        }
 
         $mediaById = [];
         foreach ($mediaRows as $row) {
@@ -85,6 +98,7 @@ class ReferenceLookupBuilder
             new ReferenceLookup($pages, $snippets, $articles, $categories, $tags, $contacts, array_values($mediaById)),
             $missing,
             $withoutLookup,
+            $hiddenArticles,
         );
     }
 

@@ -12,6 +12,7 @@ use PHPUnit\Framework\TestCase;
 use Sulu\Article\Infrastructure\Sulu\Admin\ArticleAdmin;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FormGroup;
 use Sulu\Bundle\AdminBundle\Metadata\GroupProviderInterface;
+use Sulu\Bundle\ContactBundle\Admin\ContactAdmin;
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
 use Sulu\Component\Security\Authorization\SecurityCondition;
@@ -108,6 +109,21 @@ class ExportAccessTest extends TestCase
 
         $access = $this->access($this->templates(), [], ['de']);
         $this->assertSame([self::BLOG, self::FAQ], $access->filterViewable([self::BLOG, self::FAQ]));
+    }
+
+    public function testLinkedArticlesAreDescribedOnlyWhenTheUserMayViewThem(): void
+    {
+        $access = $this->access($this->templates(), [ArticleAdmin::getArticleSecurityContext('faq')]);
+
+        $this->assertSame([self::BLOG], $access->viewableArticles([self::BLOG, self::FAQ]));
+    }
+
+    public function testContactDetailsNeedThePermissionToViewContacts(): void
+    {
+        $this->assertTrue($this->access($this->templates(), [])->mayViewContactDetails());
+        $this->assertContains(ContactAdmin::CONTACT_SECURITY_CONTEXT.'::'.PermissionTypes::VIEW, $this->checked);
+
+        $this->assertFalse($this->access($this->templates(), [ContactAdmin::CONTACT_SECURITY_CONTEXT])->mayViewContactDetails());
     }
 
     /**

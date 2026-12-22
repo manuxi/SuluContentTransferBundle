@@ -27,7 +27,7 @@ final class ImportErrorResponse
             'plan.expired' => Response::HTTP_GONE,
             'plan.changed' => Response::HTTP_CONFLICT,
             UploadTooLargeException::REASON => Response::HTTP_REQUEST_ENTITY_TOO_LARGE,
-            'import.bad_request', 'import.no_file', 'import.action_unknown', 'import.action_not_allowed', 'import.article_unknown', 'plan.token_invalid' => Response::HTTP_BAD_REQUEST,
+            'import.bad_request', 'import.too_many', 'import.no_file', 'import.action_unknown', 'import.action_not_allowed', 'import.article_unknown', 'plan.token_invalid' => Response::HTTP_BAD_REQUEST,
             default => Response::HTTP_UNPROCESSABLE_ENTITY,
         };
 
@@ -37,6 +37,9 @@ final class ImportErrorResponse
         }
         if ($exception instanceof UploadTooLargeException) {
             $body['limit'] = $exception->limit;
+        }
+        if ('import.too_many' === $exception->getReason()) {
+            $body['limit'] = AdminLimits::MAX_ARTICLES;
         }
 
         return new JsonResponse($body, $status);

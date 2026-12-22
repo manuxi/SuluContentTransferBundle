@@ -81,7 +81,7 @@ Das Paket nennt jede Stelle eines Artikels, die auf etwas anderes zeigt (siehe [
 | Artikel | Zuordnungstabelle, dann UUID; Artikel des Pakets zeigen auf die Ziel-UUID ihres Gegenstücks | Verweis wird entfernt |
 | Kategorie | `key`; ohne Schlüssel die Namenskette von der Wurzel (Groß- und Kleinschreibung egal) | **Wird angelegt**, mit den fehlenden Eltern, mit dem `key` und den Namen aus der Quelle |
 | Tag | Name | **Wird angelegt** |
-| Kontakt (auch der Autor) | E-Mail, dann Vor- und Nachname, wenn das eindeutig ist | Verweis wird entfernt |
+| Kontakt (auch der Autor) | E-Mail, dann Vor- und Nachname, wenn das eindeutig ist (die E-Mail fehlt im Paket, wenn die exportierende Person Kontakte nicht ansehen darf) | Verweis wird entfernt |
 | Organisation, Medienordner, Zielgruppe | dieselbe Nummer auf dem Zielsystem | Verweis wird entfernt |
 
 Organisationen, Medienordner und Zielgruppen kann ein Paket nicht beschreiben. Gibt es die Nummer, bleibt der Verweis, und die Vorschau sagt „übernommen, bitte kurz prüfen“. Dann nachsehen, ob es die richtige ist.

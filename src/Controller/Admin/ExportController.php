@@ -40,7 +40,6 @@ use Symfony\Component\Routing\Attribute\Route;
  */
 class ExportController
 {
-    private const MAX_ARTICLES = 500;
     private const UUID_PATTERN = '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i';
     private const LOCALE_PATTERN = '/^[A-Za-z]{2,3}([_-][A-Za-z0-9]{2,8})?$/';
 
@@ -59,7 +58,7 @@ class ExportController
             [$uuids, $locales, $stage] = $this->parse($request);
             $scope = $this->resolve($uuids, $locales);
             // the files themselves are not needed to count the images and their size
-            $result = $this->exporter->export(new ExportRequest($uuids, $scope->locales, $stage, false));
+            $result = $this->exporter->export(new ExportRequest($uuids, $scope->locales, $stage, false, $this->access));
         } catch (ContentTransferException $exception) {
             return $this->error($exception);
         }
@@ -77,7 +76,7 @@ class ExportController
         try {
             [$uuids, $locales, $stage] = $this->parse($request);
             $scope = $this->resolve($uuids, $locales);
-            $result = $this->exporter->export(new ExportRequest($uuids, $scope->locales, $stage, $this->includeMediaFiles($request)));
+            $result = $this->exporter->export(new ExportRequest($uuids, $scope->locales, $stage, $this->includeMediaFiles($request), $this->access));
         } catch (ContentTransferException $exception) {
             return $this->error($exception);
         }
@@ -187,8 +186,8 @@ class ExportController
         if ([] === $uuids) {
             throw new ContentTransferException('No article was selected for the export.', 'export.nothing_selected');
         }
-        if (\count($uuids) > self::MAX_ARTICLES) {
-            throw new ContentTransferException(\sprintf('At most %d articles can be exported at once.', self::MAX_ARTICLES), 'export.too_many');
+        if (\count($uuids) > AdminLimits::MAX_ARTICLES) {
+            throw new ContentTransferException(\sprintf('At most %d articles can be exported at once in the admin; the console exports more.', AdminLimits::MAX_ARTICLES), 'export.too_many');
         }
 
         $stage = $data['stage'] ?? ExportRequest::STAGE_LIVE;
@@ -235,6 +234,11 @@ class ExportController
             default => Response::HTTP_UNPROCESSABLE_ENTITY,
         };
 
-        return new JsonResponse(['error' => $exception->getMessage(), 'code' => $exception->getReason()], $status);
+        $body = ['error' => $exception->getMessage(), 'code' => $exception->getReason()];
+        if ('export.too_many' === $exception->getReason()) {
+            $body['limit'] = AdminLimits::MAX_ARTICLES;
+        }
+
+        return new JsonResponse($body, $status);
     }
 }

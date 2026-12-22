@@ -1,6 +1,6 @@
 {
     "name": "sulu-content-transfer-bundle",
-    "version": "1.0.0",
+    "version": "1.1.2",
     "license": "MIT",
     "main": "index.js",
     "peerDependencies": {
