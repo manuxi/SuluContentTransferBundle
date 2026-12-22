@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- The admin build failed with 1.1.2 (`CssSyntaxError` in `contentTransfer.scss`): the stylesheet had comments with two slashes, which the PostCSS parser of the Sulu admin build does not know. They are block comments now.
+
 ## 1.1.2 - 2026-12-22
 
 ### Security
