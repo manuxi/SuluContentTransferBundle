@@ -639,8 +639,8 @@ class ImportExecutor
             }
 
             $page = null !== $url->parentPage ? $this->referenceTarget->page($url->parentPage) : null;
-            $base = null !== $page ? rtrim($page->urls[$locale] ?? '', '/') : null;
-            if (null !== $page && null !== $base && str_starts_with($final, $base)) {
+            $base = null !== $page ? rtrim($page->urls[$locale] ?? '', '/') : '';
+            if (null !== $page && str_starts_with($final, $base)) {
                 $data['url'] = ['page' => ['uuid' => $page->uuid, 'path' => $base], 'suffix' => substr($final, \strlen($base))];
             } else {
                 $data['url'] = $final;
