@@ -1,20 +1,26 @@
 @import 'sulu-admin-bundle/containers/Application/colors.scss';
 
 /*
- * Colors of the import and export dialogs. Accents come from the colors of the Sulu admin; neutral surfaces and gray
- * texts are derived from the text color around them, so they stay readable on a light and on a dark admin theme.
+ * Colors of the import and export dialogs, all taken from the colors of the Sulu admin. The dialogs sit in the Sulu
+ * dialog, whose content area is $concrete (#f2f2f2) and whose text is $dustyGray (#999), so nothing here is derived
+ * from the text color around it: every text keeps a contrast of at least 4.5:1 on $concrete and on $white.
+ * Where a color of the palette is too light for text (red, gold), it is darkened with $black.
  */
 
+$errorColor: color-mix(in srgb, $persianRed 85%, $black); // #b03030: 5.7 on $concrete
+$warningColor: color-mix(in srgb, $gold 45%, $black); // #705e00: 5.7 on $concrete
+$mutedColor: $scorpion; // #585858: 6.4 on $concrete
+
 .error {
-    color: $persianRed;
+    color: $errorColor;
 }
 
 .warning {
-    color: color-mix(in srgb, $gold 55%, currentColor);
+    color: $warningColor;
 }
 
 .muted {
-    color: color-mix(in srgb, currentColor 65%, transparent);
+    color: $mutedColor;
 }
 
 .hint {
@@ -30,7 +36,7 @@
 .drop-zone {
     border: 2px dashed $frenchGray;
     border-radius: 4px;
-    background: color-mix(in srgb, currentColor 4%, transparent);
+    background: $white;
     padding: 40px 20px;
     text-align: center;
     cursor: pointer;
@@ -38,12 +44,13 @@
 
 .drop-zone-active {
     border-color: $shakespeare;
-    background: color-mix(in srgb, $shakespeare 12%, transparent);
+    background: color-mix(in srgb, $shakespeare 12%, $white);
 }
 
 .command {
-    background: color-mix(in srgb, currentColor 8%, transparent);
-    color: inherit;
+    background: $white;
+    border: 1px solid $alto;
+    color: $mineShaft; // 12.3 on $white
     padding: 8px;
     margin: 8px 0 0;
     white-space: pre-wrap;

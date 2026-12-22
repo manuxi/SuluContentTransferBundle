@@ -10,7 +10,7 @@
 ### Fixed
 
 - A package with more than 500 articles is refused in the admin when it is checked, with the console command to use instead. Before, the analysis went through and the import failed afterwards with "The request was incomplete". The limit of 500 articles is one constant for export and import and is named in the messages.
-- The import and export dialogs use the colors of the Sulu admin and colors derived from the surrounding text instead of fixed light grays, so they stay readable on a dark admin theme.
+- The import and export dialogs use the colors of the Sulu admin instead of their own fixed colors. Hints, warnings, errors and the console command keep a contrast of at least 4.5:1 on the background of the Sulu dialog.
 
 ### Changed
 
