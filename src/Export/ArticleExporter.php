@@ -192,7 +192,7 @@ class ArticleExporter
         $media = $this->mediaExporter->export($mediaIds, $this->workDirectory->path($token), $request->includeMediaFiles);
 
         $uuids = array_map(static fn (ArticleEntry $entry): string => $entry->uuid, $entries);
-        $lookup = $this->lookupBuilder->build($references, $uuids, $media->rows);
+        $lookup = $this->lookupBuilder->build($references, $uuids, $media->rows, $request->visibility);
 
         $missing = $lookup->missing;
         if ([] !== $media->missing) {
@@ -202,6 +202,9 @@ class ArticleExporter
         $warnings = [];
         foreach ($missing as $kind => $ids) {
             $warnings[] = \sprintf('The articles refer to %s that do not exist on this system (any more): %s.', $kind, implode(', ', $ids));
+        }
+        if ($lookup->hiddenArticles > 0) {
+            $warnings[] = \sprintf('The articles link to %d article(s) you may not view. The links are kept, but the package does not describe those articles.', $lookup->hiddenArticles);
         }
         foreach ($lookup->withoutLookup as $kind => $ids) {
             $warnings[] = \sprintf('The articles refer to %s (ids %s). The references are kept, but the package cannot describe them, so another system cannot find them.', $kind, implode(', ', $ids));

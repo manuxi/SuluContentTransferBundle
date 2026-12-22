@@ -80,7 +80,7 @@ class ImportExecutorTest extends TemporaryDirectoryTestCase
     /**
      * The package of the fixtures with articles that carry references of many kinds.
      */
-    private function package(bool $second = false): Package
+    private function package(bool $second = false, string $englishTemplate = 'tutorial'): Package
     {
         ['package' => $base] = PackageFixtures::package($this->directory);
 
@@ -103,7 +103,7 @@ class ImportExecutorTest extends TemporaryDirectoryTestCase
             'selection' => new \stdClass(),
         ]);
         $en = new ArticleDimension('en', 'live', true, new \DateTimeImmutable($changed), [
-            'template' => 'tutorial',
+            'template' => $englishTemplate,
             'title' => 'First steps',
             'url' => '/insights/first-steps',
             'mainWebspace' => 'your_webspace',
@@ -255,6 +255,19 @@ class ImportExecutorTest extends TemporaryDirectoryTestCase
 
         // the unpacked package is gone
         $this->assertSame(0, self::countFiles($this->workDir));
+    }
+
+    public function testEachLanguageIsWrittenWithItsOwnTemplate(): void
+    {
+        // the manifest names the template of the first language only
+        $this->articles->templates = ['tutorial', 'faq'];
+        $this->writePackage($this->package(englishTemplate: 'faq'));
+
+        $report = $this->executor()->execute($this->analyze(), new ImportDecisions(), 'editor');
+
+        $this->assertFalse($report->hasFailures());
+        $this->assertSame('tutorial', $this->log->of('create')[0][2]['template']);
+        $this->assertSame('faq', $this->log->of('modify')[0][2]['template']);
     }
 
     public function testKeepStatusPublishesOnlyWhatWasPublishedOnTheSource(): void

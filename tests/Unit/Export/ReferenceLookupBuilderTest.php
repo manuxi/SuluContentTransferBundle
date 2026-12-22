@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Manuxi\SuluContentTransferBundle\Tests\Unit\Export;
 
+use Manuxi\SuluContentTransferBundle\Export\ExportVisibility;
 use Manuxi\SuluContentTransferBundle\Export\LookupSource;
 use Manuxi\SuluContentTransferBundle\Export\ReferenceLookupBuilder;
 use Manuxi\SuluContentTransferBundle\Format\ArticleReference;
@@ -130,6 +131,96 @@ class ReferenceLookupBuilderTest extends TestCase
 
         $this->assertSame(['accounts' => [1], 'collections' => [26], 'target_groups' => [4]], $result->withoutLookup);
         $this->assertSame([], $result->missing);
+    }
+
+    public function testWhatTheUserMayNotSeeIsNotDescribed(): void
+    {
+        $source = self::source();
+        $references = self::references([
+            ['a', 'articles', '33333333-3333-4333-8333-333333333333'],
+            ['b', 'articles', '44444444-4444-4444-8444-444444444444'],
+            ['c', 'contacts', 3],
+        ]);
+        $visibility = new class implements ExportVisibility {
+            /** @var list<list<string>> */
+            public array $asked = [];
+
+            public function mayViewContactDetails(): bool
+            {
+                return false;
+            }
+
+            public function hiddenArticles(array $uuids): array
+            {
+                $this->asked[] = $uuids;
+
+                return $uuids;
+            }
+        };
+
+        $result = (new ReferenceLookupBuilder($source))->build($references, [], [], $visibility);
+
+        // neither title nor address of an article the user may not view, and it does not count as missing
+        $this->assertSame([], $result->lookup->articles);
+        $this->assertArrayNotHasKey('articles', $source->calls);
+        $this->assertSame([], $result->missing);
+        $this->assertSame(2, $result->hiddenArticles);
+        $this->assertSame([['33333333-3333-4333-8333-333333333333', '44444444-4444-4444-8444-444444444444']], $visibility->asked);
+        // the contact keeps its name, but not the e-mail address
+        $this->assertSame('Anna', $result->lookup->contacts[0]['firstName']);
+        $this->assertNull($result->lookup->contacts[0]['email']);
+    }
+
+    public function testWithoutVisibilityEverythingIsDescribed(): void
+    {
+        $references = self::references([
+            ['a', 'articles', '33333333-3333-4333-8333-333333333333'],
+            ['c', 'contacts', 3],
+        ]);
+        $visibility = new class implements ExportVisibility {
+            public function mayViewContactDetails(): bool
+            {
+                return true;
+            }
+
+            public function hiddenArticles(array $uuids): array
+            {
+                return [];
+            }
+        };
+
+        $result = (new ReferenceLookupBuilder(self::source()))->build($references, [], [], $visibility);
+
+        $this->assertSame(['33333333-3333-4333-8333-333333333333'], array_column($result->lookup->articles, 'uuid'));
+        $this->assertSame('anna@example.org', $result->lookup->contacts[0]['email']);
+        $this->assertSame(0, $result->hiddenArticles);
+    }
+
+    public function testADeletedArticleIsReportedAsMissingAndNotAsHidden(): void
+    {
+        $source = self::source();
+        $references = self::references([
+            ['a', 'articles', '33333333-3333-4333-8333-333333333333'],
+            ['b', 'articles', '99999999-9999-4999-8999-999999999999'],
+        ]);
+        // the visibility names only articles that exist: the deleted one is not among them
+        $visibility = new class implements ExportVisibility {
+            public function mayViewContactDetails(): bool
+            {
+                return true;
+            }
+
+            public function hiddenArticles(array $uuids): array
+            {
+                return ['33333333-3333-4333-8333-333333333333'];
+            }
+        };
+
+        $result = (new ReferenceLookupBuilder($source))->build($references, [], [], $visibility);
+
+        $this->assertSame([], $result->lookup->articles);
+        $this->assertSame(1, $result->hiddenArticles);
+        $this->assertSame(['articles' => ['99999999-9999-4999-8999-999999999999']], $result->missing);
     }
 
     public function testNothingIsQueriedWithoutReferences(): void

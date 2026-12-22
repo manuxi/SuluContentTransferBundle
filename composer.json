@@ -2,20 +2,48 @@
     "name": "manuxi/sulu-content-transfer-bundle",
     "description": "Export and import of Sulu content (articles) between Sulu systems as a single package file.",
     "type": "symfony-bundle",
+    "keywords": [
+        "sulu",
+        "suluCms",
+        "content-transfer",
+        "export",
+        "import",
+        "articles"
+    ],
     "homepage": "https://github.com/manuxi/SuluContentTransferBundle",
     "license": "MIT",
+    "support": {
+        "issues": "https://github.com/manuxi/SuluContentTransferBundle/issues",
+        "source": "https://github.com/manuxi/SuluContentTransferBundle"
+    },
+    "authors": [
+        {
+            "name": "Manuel Bertrams",
+            "email": "manu@bytefresser.de"
+        }
+    ],
     "require": {
         "php": "^8.2",
+        "ext-ctype": "*",
+        "ext-iconv": "*",
+        "ext-mbstring": "*",
         "ext-zip": "*",
+        "doctrine/dbal": "^3.9 | ^4.0",
         "doctrine/orm": "^2.14 | ^3.0",
+        "doctrine/persistence": "^3.1 | ^4.0",
         "psr/log": "^1.0 | ^2.0 | ^3.0",
         "sulu/sulu": "^3.0",
         "symfony/config": "^6.4 | ^7.0",
         "symfony/console": "^6.4 | ^7.0",
         "symfony/dependency-injection": "^6.4 | ^7.0",
+        "symfony/filesystem": "^6.4 | ^7.0",
         "symfony/http-foundation": "^6.4 | ^7.0",
         "symfony/http-kernel": "^6.4 | ^7.0",
+        "symfony/messenger": "^6.4 | ^7.0",
+        "symfony/routing": "^6.4 | ^7.0",
+        "symfony/security-core": "^6.4 | ^7.0",
         "symfony/serializer": "^6.4 | ^7.0",
+        "symfony/uid": "^6.4 | ^7.0",
         "symfony/yaml": "^6.4 | ^7.0"
     },
     "require-dev": {

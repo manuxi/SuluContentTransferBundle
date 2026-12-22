@@ -6,6 +6,8 @@ namespace Manuxi\SuluContentTransferBundle\Security;
 
 use Manuxi\SuluContentTransferBundle\Exception\ExportDeniedException;
 use Manuxi\SuluContentTransferBundle\Export\ArticleTemplates;
+use Manuxi\SuluContentTransferBundle\Export\ExportVisibility;
+use Sulu\Bundle\ContactBundle\Admin\ContactAdmin;
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
 use Sulu\Component\Security\Authorization\SecurityCondition;
@@ -17,8 +19,11 @@ use Sulu\Component\Security\Authorization\SecurityCondition;
  * Nothing is dropped silently: an explicitly requested language that one of the articles has but the user may not view
  * denies the whole export, and so does an article the user may not view in any language. Without a request for
  * languages, only the languages that are allowed for every selected article that has them are offered.
+ *
+ * What the package says about linked content follows the same rule: linked articles the user may not view are not
+ * described, and the e-mail addresses of linked contacts need the permission to view contacts.
  */
-class ExportAccess
+class ExportAccess implements ExportVisibility
 {
     public function __construct(
         private readonly SecurityCheckerInterface $securityChecker,
@@ -98,8 +103,39 @@ class ExportAccess
      */
     public function filterViewable(array $uuids): array
     {
-        $templates = $this->templates->templateKeys(array_values(array_unique(array_map('strtolower', $uuids))));
+        return $this->viewable($this->templatesOf($uuids));
+    }
 
+    public function hiddenArticles(array $uuids): array
+    {
+        $templates = $this->templatesOf($uuids);
+        $viewable = array_flip($this->viewable($templates));
+
+        return array_values(array_filter(array_map('strval', array_keys($templates)), static fn (string $uuid): bool => !isset($viewable[$uuid])));
+    }
+
+    public function mayViewContactDetails(): bool
+    {
+        return $this->securityChecker->hasPermission(new SecurityCondition(ContactAdmin::CONTACT_SECURITY_CONTEXT), PermissionTypes::VIEW);
+    }
+
+    /**
+     * @param list<string> $uuids
+     *
+     * @return array<string, array<string, string>> article UUID (lower case) → language → template key, existing only
+     */
+    private function templatesOf(array $uuids): array
+    {
+        return $this->templates->templateKeys(array_values(array_unique(array_map('strtolower', $uuids))));
+    }
+
+    /**
+     * @param array<string, array<string, string>> $templates
+     *
+     * @return list<string>
+     */
+    private function viewable(array $templates): array
+    {
         $viewable = [];
         foreach ($templates as $uuid => $locales) {
             foreach ($locales as $locale => $templateKey) {

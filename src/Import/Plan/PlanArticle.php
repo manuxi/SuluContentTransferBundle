@@ -85,6 +85,15 @@ final class PlanArticle
         return array_keys(array_filter($this->locales, static fn (PlanLocale $locale): bool => $locale->import));
     }
 
+    /**
+     * The template the language is written with. Sulu keeps the template per language; the manifest names only the one
+     * of the first language, which also stands in for a plan made before the plan knew the template of each language.
+     */
+    public function templateOf(string $locale): ?string
+    {
+        return $this->locales[$locale]->template ?? $this->templateKey;
+    }
+
     public function title(): string
     {
         foreach ($this->titles as $title) {

@@ -63,10 +63,11 @@ composer require manuxi/sulu-content-transfer-bundle
 The bundle has no security context of its own. It uses the ones that already exist, and the server checks every article again:
 
 - **Export** needs "View" for every selected article, in the security context of its article group (`sulu.article.articles_blog`, ...) and in every language that is exported.
-- **Import** needs "Add" to create an article or a copy and "Edit" to update one. An update also needs "Edit" in the group the article belongs to now, not only in the group of the template in the package. "Same as in the source" additionally needs "Live" for the languages that were published. The preview of a package (step 2) needs "Add" or "Edit" in at least one group.
+- **Import** needs "Add" to create an article or a copy and "Edit" to update one, per language in the group of the template that language is written with: Sulu keeps the template per language, and an article whose languages use templates of different groups needs the permission in each of them (the manifest names only the template of the first language). An update also needs "Edit" in the group the article belongs to now, not only in the group of the template in the package. "Same as in the source" additionally needs "Live" for the languages that were published. The preview of a package (step 2) needs "Add" or "Edit" in at least one group.
 - **Images:** a new image needs "Add" in the folder it lands in, a new file version of an existing image and the switch "Overwrite the texts of existing images" need "Edit" in the folder of that image.
 - An article without permission is shown as "Not importable" with the reason. If someone asks for it explicitly, the server answers 403 and writes nothing.
-- The export checks the articles only. The images and the contact data (name, e-mail address) that the articles refer to travel with them, whatever the permissions for the media library and for contacts say.
+- The package describes linked content only as far as the user may see it. Linked articles the user may not view are not described (no title, no address); the link stays, and the import finds the article by its UUID. The e-mail address of a linked contact needs "View" for contacts (`sulu.contact.people`); without it the package carries the name only, and the import matches the contact by its name.
+- The image files and the titles and addresses of linked pages and snippets travel with the package, whatever the permissions for the media library, pages and snippets say.
 - Categories and tags that do not exist on the target system are created by the import without a separate check of the permission for categories and tags. The preview lists them before anything is written.
 
 The entries of the dropdown only appear where the user may use them. Without a permission for any of the package entries, the list gets no dropdown.
@@ -111,6 +112,8 @@ Step 3 is the report:
 It lists every article with links to open it, the images (new, reused, with a new file), created categories and tags, renamed addresses and removed links. An article that fails turns red and the others carry on.
 
 If the file is larger than the upload limit of the server (`upload_max_filesize`, `post_max_size` or `limits.max_package_size`), the dialog says so and shows the console command to use instead.
+
+The admin exports at most 500 articles at once and imports packages with at most 500 articles. A larger package is refused when it is checked (step 1), with the console command to use instead; the console has no such limit.
 
 ## Console
 

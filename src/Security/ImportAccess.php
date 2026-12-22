@@ -21,7 +21,8 @@ use Sulu\Component\Security\Authorization\SecurityCondition;
 
 /**
  * Decides what the current user may import. Per article and language, in the security context of the group of the
- * article: creating (and copying) needs the permission to add, updating the permission to edit, and publishing ("same
+ * template that language is written with (Sulu keeps the template per language, and the manifest names only one of
+ * them): creating (and copying) needs the permission to add, updating the permission to edit, and publishing ("same
  * status as in the source") the permission to publish. Images the article needs have to be addable to the target folder
  * (and the file version of an existing image editable).
  *
@@ -75,7 +76,6 @@ class ImportAccess
         ))));
         foreach ($plan->articles as $article) {
             $locales = $article->importLocales();
-            $context = $this->contexts->forTemplateKey($article->templateKey);
 
             $mediaCreate = true;
             $mediaTexts = true;
@@ -98,9 +98,9 @@ class ImportAccess
             $present = null !== $article->targetId ? ($existing[strtolower($article->targetId)] ?? []) : [];
 
             $access[$article->uuid] = new ArticleImportAccess(
-                $this->allowed($context, $locales, PermissionTypes::ADD),
-                $this->allowedInPresentGroup($present, $this->allowed($context, $locales, PermissionTypes::EDIT), PermissionTypes::EDIT),
-                $this->allowedInPresentGroup($present, $this->allowed($context, $locales, PermissionTypes::LIVE), PermissionTypes::LIVE),
+                $this->allowed($article, $locales, PermissionTypes::ADD),
+                $this->allowedInPresentGroup($present, $this->allowed($article, $locales, PermissionTypes::EDIT), PermissionTypes::EDIT),
+                $this->allowedInPresentGroup($present, $this->allowed($article, $locales, PermissionTypes::LIVE), PermissionTypes::LIVE),
                 $mediaCreate,
                 $mediaTexts,
             );
@@ -174,7 +174,7 @@ class ImportAccess
     }
 
     /**
-     * Of the languages the user may write according to the template of the package, those that the user may also write
+     * Of the languages the user may write according to their templates in the package, those that the user may also write
      * in the group of the article that exists on this system (language → template key there; empty: no such article).
      *
      * @param array<string, string> $present
@@ -198,15 +198,20 @@ class ImportAccess
     }
 
     /**
+     * The languages among $locales the user has the permission for, each in the group of the template it is written with.
+     *
      * @param list<string> $locales
      *
      * @return list<string>
      */
-    private function allowed(string $context, array $locales, string $permission): array
+    private function allowed(PlanArticle $article, array $locales, string $permission): array
     {
         return array_values(array_filter(
             $locales,
-            fn (string $locale): bool => $this->securityChecker->hasPermission(new SecurityCondition($context, $locale), $permission),
+            fn (string $locale): bool => $this->securityChecker->hasPermission(
+                new SecurityCondition($this->contexts->forTemplateKey($article->templateOf($locale)), $locale),
+                $permission,
+            ),
         ));
     }
 

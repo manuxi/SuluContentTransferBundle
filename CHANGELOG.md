@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.1.2 - 2026-12-22
+
+### Security
+
+- Import: the permissions are checked per language in the group of the template that language is actually written with. Before, they were checked in the group of the template the manifest names (the template of the first language), while each language was written with the template of its content: someone with permissions in one article group only could create or publish articles in another group, or move an article of their group into another one by updating it. Packages with different templates per language stay valid; they need the permission in each group.
+- Export: the package no longer describes linked articles the user may not view (title, address), and the e-mail addresses of linked contacts need the permission to view contacts (`sulu.contact.people`). Without it the package carries the name of the contact only, and the import matches the contact by its name. The console export is unchanged.
+
+### Fixed
+
+- A package with more than 500 articles is refused in the admin when it is checked, with the console command to use instead. Before, the analysis went through and the import failed afterwards with "The request was incomplete". The limit of 500 articles is one constant for export and import and is named in the messages.
+- The import and export dialogs use the colors of the Sulu admin instead of their own fixed colors. Hints, warnings, errors and the console command keep a contrast of at least 4.5:1 on the background of the Sulu dialog.
+
+### Changed
+
+- `composer.json`: `keywords`, `authors` and `support` added; the packages and PHP extensions the bundle uses directly are declared (`doctrine/dbal`, `doctrine/persistence`, `symfony/filesystem`, `symfony/messenger`, `symfony/routing`, `symfony/security-core`, `symfony/uid`, `ext-ctype`, `ext-iconv`, `ext-mbstring`). They came with `sulu/sulu` before, so nothing changes for an installation.
+- The version in `src/Resources/js/package.json` follows the bundle.
+- Tags carry a "v" from this release on (`v1.1.2`); the older tags stay as they are.
+
 ## 1.1.1 - 2026-10-21
 
 ### Fixed

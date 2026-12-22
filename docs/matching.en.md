@@ -81,7 +81,7 @@ The package lists every place in an article that points to something else (see [
 | Article | relation table, then UUID; articles of the package point to the target UUID of their counterpart | Reference removed |
 | Category | `key`; without a key the chain of names from the root (upper and lower case ignored) | **Created**, with the missing parents, with the `key` and the names of the source |
 | Tag | name | **Created** |
-| Contact (also the author) | e-mail, then first and last name if that is unambiguous | Reference removed |
+| Contact (also the author) | e-mail, then first and last name if that is unambiguous (the package has no e-mail when the person who exported may not view contacts) | Reference removed |
 | Organization, media folder, target group | the same number on the target system | Reference removed |
 
 Organizations, media folders and target groups cannot be described by a package. If the number exists, the reference stays and the preview says "kept as it is, please check it briefly". Check that it is the right one.

@@ -5,7 +5,8 @@ import {AbstractListToolbarAction} from 'sulu-admin-bundle/views';
 import {Requester} from 'sulu-admin-bundle/services';
 import {Button, Checkbox, CheckboxGroup, Dialog, Form, Loader} from 'sulu-admin-bundle/components';
 import {Radio, RadioGroup} from 'sulu-admin-bundle/components/Radio';
-import {ERROR_COLOR, PREFIX, formatBytes, languageName} from '../utils';
+import {PREFIX, formatBytes, languageName} from '../utils';
+import styles from '../contentTransfer.scss';
 
 const API = '/admin/api/content-transfer/export';
 const STAGE_LIVE = 'live';
@@ -233,7 +234,7 @@ export default class ExportToolbarAction extends AbstractListToolbarAction {
         response.json().then((data) => {
             const code = data && data.code;
             const key = code ? `${PREFIX}.error_${code.replace(/[^A-Za-z0-9]+/g, '_')}` : undefined;
-            const translated = key ? translate(key) : undefined;
+            const translated = key ? translate(key, {limit: data.limit}) : undefined;
 
             if (translated && translated !== key) {
                 show(translated);
@@ -326,7 +327,7 @@ export default class ExportToolbarAction extends AbstractListToolbarAction {
 
     renderError() {
         return this.error
-            ? <p role="alert" style={{color: ERROR_COLOR}}>{this.error}</p>
+            ? <p role="alert" className={styles.error}>{this.error}</p>
             : null;
     }
 

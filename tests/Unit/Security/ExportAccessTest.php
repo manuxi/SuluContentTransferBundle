@@ -12,6 +12,7 @@ use PHPUnit\Framework\TestCase;
 use Sulu\Article\Infrastructure\Sulu\Admin\ArticleAdmin;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FormGroup;
 use Sulu\Bundle\AdminBundle\Metadata\GroupProviderInterface;
+use Sulu\Bundle\ContactBundle\Admin\ContactAdmin;
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
 use Sulu\Component\Security\Authorization\SecurityCondition;
@@ -108,6 +109,30 @@ class ExportAccessTest extends TestCase
 
         $access = $this->access($this->templates(), [], ['de']);
         $this->assertSame([self::BLOG, self::FAQ], $access->filterViewable([self::BLOG, self::FAQ]));
+    }
+
+    public function testLinkedArticlesTheUserMayNotViewAreHidden(): void
+    {
+        $access = $this->access($this->templates(), [ArticleAdmin::getArticleSecurityContext('faq')]);
+
+        $this->assertSame([self::FAQ], $access->hiddenArticles([self::BLOG, self::FAQ]));
+        $this->assertSame([], $this->access($this->templates(), [])->hiddenArticles([self::BLOG, self::FAQ]));
+    }
+
+    public function testAnArticleThatNoLongerExistsIsNotHidden(): void
+    {
+        // the package reports it as missing, not as an article the user may not view
+        $access = $this->access($this->templates(), [ArticleAdmin::getArticleSecurityContext('faq')]);
+
+        $this->assertSame([self::FAQ], $access->hiddenArticles([self::FAQ, '4b1c0b3a-0000-4000-8000-0000000000ff']));
+    }
+
+    public function testContactDetailsNeedThePermissionToViewContacts(): void
+    {
+        $this->assertTrue($this->access($this->templates(), [])->mayViewContactDetails());
+        $this->assertContains(ContactAdmin::CONTACT_SECURITY_CONTEXT.'::'.PermissionTypes::VIEW, $this->checked);
+
+        $this->assertFalse($this->access($this->templates(), [ContactAdmin::CONTACT_SECURITY_CONTEXT])->mayViewContactDetails());
     }
 
     /**

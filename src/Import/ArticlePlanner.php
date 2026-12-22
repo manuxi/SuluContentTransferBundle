@@ -77,6 +77,7 @@ final class ArticlePlanner
         $firstTarget = null;
 
         foreach ($entry->dimensions as $locale => $dimension) {
+            $template = $this->templateOf($dimension, $item);
             $requested = $this->requestedWebspace($dimension);
             $webspace = null !== $requested && \in_array($requested, $this->system->webspaceKeys(), true) ? $requested : $this->system->defaultWebspace();
             if (null !== $requested && $webspace !== $requested && !isset($webspaceNotes[$requested])) {
@@ -94,7 +95,7 @@ final class ArticlePlanner
             $firstTarget ??= $webspace;
 
             if (null === $webspace || !\in_array($locale, $this->system->localesOf($webspace), true)) {
-                $locales[] = new PlanLocale($locale, false, $dimension->stage, $dimension->published, PlanLocale::REASON_LOCALE_UNKNOWN);
+                $locales[] = new PlanLocale($locale, false, $dimension->stage, $dimension->published, PlanLocale::REASON_LOCALE_UNKNOWN, $template);
                 $notices[] = new Notice(
                     Notice::WARNING,
                     'locale.unknown',
@@ -109,7 +110,7 @@ final class ArticlePlanner
 
             $urls = $this->urls($dimension, $locale, $target?->uuid, $context);
             if (null === $urls) {
-                $locales[] = new PlanLocale($locale, false, $dimension->stage, $dimension->published, PlanLocale::REASON_URL_PARENT_MISSING);
+                $locales[] = new PlanLocale($locale, false, $dimension->stage, $dimension->published, PlanLocale::REASON_URL_PARENT_MISSING, $template);
                 $notices[] = new Notice(
                     Notice::ERROR,
                     'url.parent_missing',
@@ -121,7 +122,7 @@ final class ArticlePlanner
                 continue;
             }
 
-            $locales[] = new PlanLocale($locale, true, $dimension->stage, $dimension->published);
+            $locales[] = new PlanLocale($locale, true, $dimension->stage, $dimension->published, null, $template);
             $directUrls[$locale] = $urls['direct'];
             $copyUrls[$locale] = $urls['copy'];
         }
@@ -181,14 +182,25 @@ final class ArticlePlanner
     }
 
     /**
+     * The template a language is written with: the one in its content, else the one of the manifest. Sulu keeps the
+     * template per language, so the languages of one article may differ; the import writes and checks each one as it is.
+     */
+    private function templateOf(ArticleDimension $dimension, ManifestItem $item): ?string
+    {
+        $template = $dimension->data['template'] ?? $item->templateKey;
+
+        return \is_string($template) && '' !== $template ? $template : null;
+    }
+
+    /**
      * @return list<string> template keys of the article that this system does not have
      */
     private function unknownTemplates(ArticleEntry $entry, ManifestItem $item, AnalysisContext $context): array
     {
         $unknown = [];
         foreach ($entry->dimensions as $dimension) {
-            $template = $dimension->data['template'] ?? $item->templateKey;
-            if (!\is_string($template) || '' === $template) {
+            $template = $this->templateOf($dimension, $item);
+            if (null === $template) {
                 $unknown['(none)'] = true;
             } elseif (!$context->hasTemplate($template)) {
                 $unknown[$template] = true;
@@ -364,7 +376,7 @@ final class ArticlePlanner
     {
         $locales = [];
         foreach ($entry->dimensions as $dimension) {
-            $locales[] = new PlanLocale($dimension->locale, false, $dimension->stage, $dimension->published, $reason);
+            $locales[] = new PlanLocale($dimension->locale, false, $dimension->stage, $dimension->published, $reason, $this->templateOf($dimension, $item));
         }
 
         return $this->blockedWith($entry, $item, $locales, null, null);

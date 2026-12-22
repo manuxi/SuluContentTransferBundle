@@ -22,6 +22,8 @@ final class PlanLocale
      * @param 'live'|'draft' $stage     version the package carries
      * @param bool           $published whether the source had the language published
      * @param ?string        $reason    why the language is left out ("import" is false), else null
+     * @param ?string        $template  template key the language is written with (Sulu keeps the template per language;
+     *                                  the permissions are checked in the group of this template)
      */
     public function __construct(
         public readonly string $locale,
@@ -29,6 +31,7 @@ final class PlanLocale
         public readonly string $stage,
         public readonly bool $published,
         public readonly ?string $reason = null,
+        public readonly ?string $template = null,
     ) {
     }
 
@@ -46,6 +49,7 @@ final class PlanLocale
             $stage,
             Data::bool($data, 'published', 'plan.locale'),
             Data::nullableString($data, 'reason', 'plan.locale'),
+            Data::nullableString($data, 'template', 'plan.locale'),
         );
     }
 
@@ -60,6 +64,7 @@ final class PlanLocale
             'stage' => $this->stage,
             'published' => $this->published,
             'reason' => $this->reason,
+            'template' => $this->template,
         ];
     }
 }

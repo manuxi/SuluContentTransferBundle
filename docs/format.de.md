@@ -88,10 +88,10 @@ Das sind nur Beschreibungen, damit das Zielsystem sein eigenes Gegenstück finde
 |---|---|---|
 | `pages` | `uuid`, `webspace`, `urls` (je Sprache), `titles` (je Sprache) | |
 | `snippets` | `uuid`, `templateKey`, `titles` | |
-| `articles` | `uuid`, `templateKey`, `titles`, `urls` | Nur Artikel, die nicht zum Paket gehören. |
+| `articles` | `uuid`, `templateKey`, `titles`, `urls` | Nur Artikel, die nicht zum Paket gehören und die die exportierende Person ansehen darf (Export im Admin). |
 | `categories` | `id`, `key`, `names` (je Sprache), `path` | `path` nennt die Eltern von der Wurzel an, jeweils mit `key` und `names`. |
 | `tags` | `id`, `name` | |
-| `contacts` | `id`, `firstName`, `lastName`, `email` | |
+| `contacts` | `id`, `firstName`, `lastName`, `email` | `email` ist `null`, wenn die exportierende Person Kontakte nicht ansehen darf (Export im Admin). |
 | `media` | `id`, `filename`, `size`, `sha256` | Immer, auch ohne Bilddateien. |
 
 Für Organisationen, Medienordner und Zielgruppen gibt es in Version 1 keine Liste. Ihre Verweise stehen in den Artikeln, und das Zielsystem ordnet sie über die Nummer zu.

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Manuxi\SuluContentTransferBundle\Tests\Unit\Controller;
 
+use Manuxi\SuluContentTransferBundle\Controller\Admin\AdminLimits;
 use Manuxi\SuluContentTransferBundle\Controller\Admin\ExportController;
 use Manuxi\SuluContentTransferBundle\Exception\ContentTransferException;
 use Manuxi\SuluContentTransferBundle\Exception\ExportDeniedException;
@@ -292,6 +293,16 @@ class ExportControllerTest extends TemporaryDirectoryTestCase
         yield 'locale with path' => [['ids' => [self::ARTICLE_1], 'locales' => ['../de']], 'export.bad_request'];
         yield 'stage not a string' => [['ids' => [self::ARTICLE_1], 'stage' => ['live']], 'export.unknown_stage'];
         yield 'too many' => [['ids' => array_map(static fn (int $i): string => \sprintf('4b1c0b3a-0000-4000-8000-%012d', $i), range(1, 501))], 'export.too_many'];
+    }
+
+    public function testTooManyArticlesAnswerWithTheLimit(): void
+    {
+        $ids = array_map(static fn (int $i): string => \sprintf('4b1c0b3a-0000-4000-8000-%012d', $i), range(1, AdminLimits::MAX_ARTICLES + 1));
+
+        $response = $this->controller()->export($this->request(['ids' => $ids]));
+
+        $this->assertSame('export.too_many', $this->json($response)['code']);
+        $this->assertSame(AdminLimits::MAX_ARTICLES, $this->json($response)['limit']);
     }
 
     public function testUnknownStageIsRejectedByTheRequest(): void

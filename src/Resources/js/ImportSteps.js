@@ -4,22 +4,13 @@ import {translate} from 'sulu-admin-bundle/utils';
 import {Checkbox, CheckboxGroup, Form, Loader, SingleSelect, Table} from 'sulu-admin-bundle/components';
 import {Radio, RadioGroup} from 'sulu-admin-bundle/components/Radio';
 import {noticeText, skippedLanguageText} from './messages';
-import {ERROR_COLOR, MUTED_COLOR, PREFIX, formatBytes, formatDate, languageName} from './utils';
+import {PREFIX, formatBytes, formatDate, languageName} from './utils';
+import styles from './contentTransfer.scss';
 
 const MAX_LISTED_NOTICES = 8;
 const STATUS_DRAFT = 'draft';
 const STATUS_SOURCE = 'source';
 
-const dropZoneStyle = (active) => ({
-    border: `2px dashed ${active ? '#52b6ca' : '#b9c0c7'}`,
-    borderRadius: 4,
-    background: active ? '#eef8fa' : '#f6f7f8',
-    padding: '40px 20px',
-    textAlign: 'center',
-    cursor: 'pointer',
-});
-
-const hintStyle = {color: MUTED_COLOR, fontSize: 12, marginTop: 4};
 
 // the cells of the table do not wrap their content
 const cellStyle = {whiteSpace: 'normal', padding: '6px 0'};
@@ -30,10 +21,10 @@ function ErrorMessage({error}) {
     }
 
     return (
-        <div role="alert" style={{color: ERROR_COLOR, marginBottom: 16}}>
+        <div role="alert" className={styles.error} style={{marginBottom: 16}}>
             <p style={{margin: 0}}>{error.text}</p>
             {error.command &&
-                <pre style={{background: '#f6f7f8', color: '#222', padding: 8, margin: '8px 0 0', whiteSpace: 'pre-wrap', userSelect: 'all'}}>
+                <pre className={styles.command}>
                     {error.command}
                 </pre>
             }
@@ -77,14 +68,14 @@ export const FileStep = observer(class FileStep extends React.Component {
                     onDrop={store.handleDrop}
                     onKeyDown={this.handleKeyDown}
                     role="button"
-                    style={dropZoneStyle(dragging)}
+                    className={dragging ? `${styles.dropZone} ${styles.dropZoneActive}` : styles.dropZone}
                     tabIndex={0}
                 >
                     {file
                         ? <strong>{file.name} ({formatBytes(file.size)})</strong>
                         : <span>{translate(`${PREFIX}.import_drop`)}</span>
                     }
-                    <div style={hintStyle}>
+                    <div className={styles.hint}>
                         {file ? translate(`${PREFIX}.import_drop_change`) : translate(`${PREFIX}.import_drop_hint`)}
                     </div>
                     <input
@@ -134,8 +125,8 @@ function renderArticleRow(article, store) {
             <Table.Cell>
                 <div style={cellStyle}>
                     <div>{articleStateText(article, store.plan.package.sameInstance)}</div>
-                    {reason && <div style={{color: ERROR_COLOR, fontSize: 12}}>{reason}</div>}
-                    {note && <div style={hintStyle}>{note}</div>}
+                    {reason && <div className={`${styles.error} ${styles.small}`}>{reason}</div>}
+                    {note && <div className={styles.hint}>{note}</div>}
                 </div>
             </Table.Cell>
             <Table.Cell>
@@ -156,12 +147,12 @@ function NoticeList({notices, titles}) {
     const sorted = notices.slice().sort((a, b) => order[a.level] - order[b.level]);
     const shown = sorted.slice(0, MAX_LISTED_NOTICES);
     const icon = {error: '✖', warning: '⚠', info: 'ℹ'};
-    const color = {error: ERROR_COLOR, warning: '#9a6700', info: MUTED_COLOR};
+    const className = {error: styles.error, warning: styles.warning, info: styles.muted};
 
     return (
         <ul style={{listStyle: 'none', padding: 0, margin: 0}}>
             {shown.map((notice, index) => (
-                <li key={index} style={{color: color[notice.level], marginBottom: 4}}>
+                <li key={index} className={className[notice.level]} style={{marginBottom: 4}}>
                     {icon[notice.level]} {notice.articleUuid && titles[notice.articleUuid]
                         ? <strong>{titles[notice.articleUuid]}: </strong>
                         : null}
@@ -169,7 +160,7 @@ function NoticeList({notices, titles}) {
                 </li>
             ))}
             {sorted.length > shown.length &&
-                <li style={{color: MUTED_COLOR}}>{translate(`${PREFIX}.more`, {count: sorted.length - shown.length})}</li>
+                <li className={styles.muted}>{translate(`${PREFIX}.more`, {count: sorted.length - shown.length})}</li>
             }
         </ul>
     );
@@ -276,7 +267,7 @@ export const PreviewStep = observer(function PreviewStep({store}) {
                 <Form.Field label={translate(`${PREFIX}.images`)}>
                     <div>{mediaSummary(media)}</div>
                     {media.create > 0 && media.folders.length > 0 &&
-                        <div style={hintStyle}>
+                        <div className={styles.hint}>
                             {translate(media.folders.includes('collection') ? `${PREFIX}.images_folder_source` : `${PREFIX}.images_folder_system`)}
                         </div>
                     }
@@ -305,14 +296,14 @@ function ReportArticle({article}) {
     return (
         <li style={{marginBottom: 12}}>
             <strong>{article.title}</strong>{' '}
-            <span style={{color: failed ? ERROR_COLOR : undefined}}>
+            <span className={failed ? styles.error : undefined}>
                 {translate(`${PREFIX}.result_${article.status}`)}
             </span>
             {failed && article.message &&
-                <div style={{color: ERROR_COLOR}}>{article.message}</div>
+                <div className={styles.error}>{article.message}</div>
             }
             {!failed && article.status === 'skipped' &&
-                <div style={hintStyle}>{translate(`${PREFIX}.result_skipped_${article.action === 'skip' ? 'chosen' : 'no_language'}`)}</div>
+                <div className={styles.hint}>{translate(`${PREFIX}.result_skipped_${article.action === 'skip' ? 'chosen' : 'no_language'}`)}</div>
             }
             {links.length > 0 &&
                 <div>
@@ -330,18 +321,18 @@ function ReportArticle({article}) {
                 </div>
             }
             {article.published.length > 0 &&
-                <div style={hintStyle}>{translate(`${PREFIX}.result_published`, {languages: article.published.map(languageName).join(', ')})}</div>
+                <div className={styles.hint}>{translate(`${PREFIX}.result_published`, {languages: article.published.map(languageName).join(', ')})}</div>
             }
             {Object.keys(article.renamedUrls || {}).map((locale) => (
-                <div key={locale} style={hintStyle}>
+                <div key={locale} className={styles.hint}>
                     {translate(`${PREFIX}.result_renamed`, article.renamedUrls[locale])}
                 </div>
             ))}
             {article.removedReferences.length > 0 &&
-                <div style={hintStyle}>{translate(`${PREFIX}.result_removed`, {count: article.removedReferences.length})}</div>
+                <div className={styles.hint}>{translate(`${PREFIX}.result_removed`, {count: article.removedReferences.length})}</div>
             }
             {skipped.map((locale) => (
-                <div key={locale} style={hintStyle}>{skippedLanguageText(locale, article.skippedLocales[locale])}</div>
+                <div key={locale} className={styles.hint}>{skippedLanguageText(locale, article.skippedLocales[locale])}</div>
             ))}
         </li>
     );
@@ -367,12 +358,12 @@ function ReportMedia({media}) {
         <Form.Field label={translate(`${PREFIX}.images`)}>
             {parts.length > 0 && <div>{parts.join(', ')}</div>}
             {failed.map((medium) => (
-                <div key={medium.sourceId} style={{color: ERROR_COLOR}}>
+                <div key={medium.sourceId} className={styles.error}>
                     {translate(`${PREFIX}.result_image_failed`, {name: medium.filename || medium.sourceId})} {medium.message}
                 </div>
             ))}
             {warnings.map((medium) => medium.warnings.map((warning, index) => (
-                <div key={`${medium.sourceId}-${index}`} style={hintStyle}>{medium.filename}: {warning}</div>
+                <div key={`${medium.sourceId}-${index}`} className={styles.hint}>{medium.filename}: {warning}</div>
             )))}
         </Form.Field>
     );
@@ -393,11 +384,11 @@ export const ReportStep = observer(function ReportStep({store}) {
 
     return (
         <div>
-            <p style={{color: failures ? ERROR_COLOR : undefined}}>
+            <p className={failures ? styles.error : undefined}>
                 <strong>{translate(failures ? `${PREFIX}.report_with_errors` : `${PREFIX}.report_done`)}</strong>{' '}
                 {translate(`${PREFIX}.report_counts`, counts)}
             </p>
-            {report.errors.map((error, index) => <p key={index} style={{color: ERROR_COLOR}}>{error}</p>)}
+            {report.errors.map((error, index) => <p key={index} className={styles.error}>{error}</p>)}
 
             <ul style={{listStyle: 'none', padding: 0}}>
                 {report.articles.map((article) => <ReportArticle article={article} key={article.sourceUuid} />)}
