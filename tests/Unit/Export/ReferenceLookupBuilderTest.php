@@ -150,11 +150,11 @@ class ReferenceLookupBuilderTest extends TestCase
                 return false;
             }
 
-            public function viewableArticles(array $uuids): array
+            public function hiddenArticles(array $uuids): array
             {
                 $this->asked[] = $uuids;
 
-                return [];
+                return $uuids;
             }
         };
 
@@ -183,9 +183,9 @@ class ReferenceLookupBuilderTest extends TestCase
                 return true;
             }
 
-            public function viewableArticles(array $uuids): array
+            public function hiddenArticles(array $uuids): array
             {
-                return $uuids;
+                return [];
             }
         };
 
@@ -194,6 +194,33 @@ class ReferenceLookupBuilderTest extends TestCase
         $this->assertSame(['33333333-3333-4333-8333-333333333333'], array_column($result->lookup->articles, 'uuid'));
         $this->assertSame('anna@example.org', $result->lookup->contacts[0]['email']);
         $this->assertSame(0, $result->hiddenArticles);
+    }
+
+    public function testADeletedArticleIsReportedAsMissingAndNotAsHidden(): void
+    {
+        $source = self::source();
+        $references = self::references([
+            ['a', 'articles', '33333333-3333-4333-8333-333333333333'],
+            ['b', 'articles', '99999999-9999-4999-8999-999999999999'],
+        ]);
+        // the visibility names only articles that exist: the deleted one is not among them
+        $visibility = new class implements ExportVisibility {
+            public function mayViewContactDetails(): bool
+            {
+                return true;
+            }
+
+            public function hiddenArticles(array $uuids): array
+            {
+                return ['33333333-3333-4333-8333-333333333333'];
+            }
+        };
+
+        $result = (new ReferenceLookupBuilder($source))->build($references, [], [], $visibility);
+
+        $this->assertSame([], $result->lookup->articles);
+        $this->assertSame(1, $result->hiddenArticles);
+        $this->assertSame(['articles' => ['99999999-9999-4999-8999-999999999999']], $result->missing);
     }
 
     public function testNothingIsQueriedWithoutReferences(): void

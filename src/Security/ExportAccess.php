@@ -103,8 +103,39 @@ class ExportAccess implements ExportVisibility
      */
     public function filterViewable(array $uuids): array
     {
-        $templates = $this->templates->templateKeys(array_values(array_unique(array_map('strtolower', $uuids))));
+        return $this->viewable($this->templatesOf($uuids));
+    }
 
+    public function hiddenArticles(array $uuids): array
+    {
+        $templates = $this->templatesOf($uuids);
+        $viewable = array_flip($this->viewable($templates));
+
+        return array_values(array_filter(array_map('strval', array_keys($templates)), static fn (string $uuid): bool => !isset($viewable[$uuid])));
+    }
+
+    public function mayViewContactDetails(): bool
+    {
+        return $this->securityChecker->hasPermission(new SecurityCondition(ContactAdmin::CONTACT_SECURITY_CONTEXT), PermissionTypes::VIEW);
+    }
+
+    /**
+     * @param list<string> $uuids
+     *
+     * @return array<string, array<string, string>> article UUID (lower case) → language → template key, existing only
+     */
+    private function templatesOf(array $uuids): array
+    {
+        return $this->templates->templateKeys(array_values(array_unique(array_map('strtolower', $uuids))));
+    }
+
+    /**
+     * @param array<string, array<string, string>> $templates
+     *
+     * @return list<string>
+     */
+    private function viewable(array $templates): array
+    {
         $viewable = [];
         foreach ($templates as $uuid => $locales) {
             foreach ($locales as $locale => $templateKey) {
@@ -117,16 +148,6 @@ class ExportAccess implements ExportVisibility
         }
 
         return $viewable;
-    }
-
-    public function viewableArticles(array $uuids): array
-    {
-        return $this->filterViewable($uuids);
-    }
-
-    public function mayViewContactDetails(): bool
-    {
-        return $this->securityChecker->hasPermission(new SecurityCondition(ContactAdmin::CONTACT_SECURITY_CONTEXT), PermissionTypes::VIEW);
     }
 
     private function mayView(string $templateKey, string $locale): bool

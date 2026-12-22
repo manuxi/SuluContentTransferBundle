@@ -53,8 +53,8 @@ class ReferenceLookupBuilder
         $hiddenArticles = 0;
         if (null !== $visibility && [] !== $articleUuids) {
             // neither titles nor addresses of articles the user may not view; the import finds them by UUID anyway
-            $viewable = array_flip(array_map('strtolower', $visibility->viewableArticles($articleUuids)));
-            $visible = array_values(array_filter($articleUuids, static fn (string $uuid): bool => isset($viewable[strtolower($uuid)])));
+            $hidden = array_flip(array_map('strtolower', $visibility->hiddenArticles($articleUuids)));
+            $visible = array_values(array_filter($articleUuids, static fn (string $uuid): bool => !isset($hidden[strtolower($uuid)])));
             $hiddenArticles = \count($articleUuids) - \count($visible);
             $articleUuids = $visible;
         }

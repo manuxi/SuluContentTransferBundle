@@ -18,11 +18,12 @@ interface ExportVisibility
     public function mayViewContactDetails(): bool;
 
     /**
-     * The linked articles the user may view in at least one language; the others are left out of the description.
+     * The linked articles that exist but that the user may not view in any language; they are left out of the
+     * description. Articles that do not exist are not in the result: the package reports them as missing.
      *
      * @param list<string> $uuids
      *
      * @return list<string>
      */
-    public function viewableArticles(array $uuids): array;
+    public function hiddenArticles(array $uuids): array;
 }

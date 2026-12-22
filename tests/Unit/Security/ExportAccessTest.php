@@ -111,11 +111,20 @@ class ExportAccessTest extends TestCase
         $this->assertSame([self::BLOG, self::FAQ], $access->filterViewable([self::BLOG, self::FAQ]));
     }
 
-    public function testLinkedArticlesAreDescribedOnlyWhenTheUserMayViewThem(): void
+    public function testLinkedArticlesTheUserMayNotViewAreHidden(): void
     {
         $access = $this->access($this->templates(), [ArticleAdmin::getArticleSecurityContext('faq')]);
 
-        $this->assertSame([self::BLOG], $access->viewableArticles([self::BLOG, self::FAQ]));
+        $this->assertSame([self::FAQ], $access->hiddenArticles([self::BLOG, self::FAQ]));
+        $this->assertSame([], $this->access($this->templates(), [])->hiddenArticles([self::BLOG, self::FAQ]));
+    }
+
+    public function testAnArticleThatNoLongerExistsIsNotHidden(): void
+    {
+        // the package reports it as missing, not as an article the user may not view
+        $access = $this->access($this->templates(), [ArticleAdmin::getArticleSecurityContext('faq')]);
+
+        $this->assertSame([self::FAQ], $access->hiddenArticles([self::FAQ, '4b1c0b3a-0000-4000-8000-0000000000ff']));
     }
 
     public function testContactDetailsNeedThePermissionToViewContacts(): void
